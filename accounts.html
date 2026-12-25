@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hanif Transport Accounts</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+body{font-family:sans-serif;background:#f4f6f8;margin:0;padding:12px}
+h2{text-align:center}.card{background:#fff;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 1px 4px #0002}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.big{font-size:21px;font-weight:bold;color:#0a7a42}
+input,select,button{width:100%;padding:11px;margin:5px 0 10px;border:1px solid #ccc;border-radius:8px;font-size:16px;box-sizing:border-box}
+button{background:#0a7a42;color:#fff;border:0;font-weight:bold}
+.menu{display:flex;gap:6px;overflow-x:auto}.menu button{width:auto;white-space:nowrap;background:#14532d}
+table{width:100%;font-size:13px}td{border-bottom:1px solid #eee;padding:6px}
+.del{background:#c0392b;width:auto;padding:5px 9px}.item{border-bottom:1px solid #eee;padding:10px 0}
+</style></head><body>
+<h2>Hanif Transport Accounts</h2>
+<p id="sync" style="text-align:center;color:green;font-weight:bold">Please Login</p>
+<div id="loginBox" class="card"><h3>Login</h3>
+Email<input id="email" type="email" value="haniflogisticservice@gmail.com">
+Password<input id="password" type="password">
+<button onclick="login()">Login</button></div>
+<div id="appBox" style="display:none">
+<div class="menu">
+<button onclick="show('dash')">Dashboard</button>
+<button onclick="show('oldDaily')">Old Daily Accounts</button>
+<button onclick="show('trip')">Trip</button>
+<button onclick="show('collection')">Party Collection</button>
+<button onclick="show('commission')">Commission</button>
+<button onclick="show('chalan')">Other Vehicle Chalan</button>
+<button onclick="show('dhaka')">Dhaka Office</button>
+<button onclick="show('other')">Income - Expense</button>
+<button onclick="show('opening')">Opening Posting</button>
+<button onclick="show('report')">Report</button>
+<button onclick="logout()">Logout</button>
+</div>
+<div id="dash" class="page"></div>
+<div id="oldDaily" class="page card" style="display:none">
+<h3>Old Daily Accounts</h3>
+<select id="old_type">
+<option value="Income / Collection">Income / Collection</option>
+<option value="Expense">Expense</option>
+<option value="Vehicle Trip">Vehicle Trip</option>
+<option value="Due">Due</option>
+</select>
+<input id="old_name" placeholder="Name / Party / Vehicle No">
+<input id="old_amount" type="number" placeholder="Amount">
+<input id="old_note" placeholder="Note">
+<button onclick="saveOld()">Save</button>
+<p id="old_msg"></p>
+<h3>Old Accounts List</h3>
+<div id="old_list">Loading...</div>
+</div>
+<div id="trip" class="page card" style="display:none"><h3>Own Vehicle Trip</h3>
+Date<input type="date" id="t_date">
+Vehicle<select id="t_car" onchange="driverName()">
+<option>14-5491</option><option>13-3328</option><option>11-8500</option><option>11-9168</option></select>
+Driver<input id="t_driver" readonly>
+Party<select id="t_party"><option>Jakir-Kalam</option><option>Rubel-Rony</option></select>
+Up Location<input id="t_up_loc" placeholder="Chattogram - Dhaka">
+Up Fare<input type="number" id="t_up">
+Down Location<input id="t_down_loc" placeholder="Dhaka - Chattogram">
+Down Fare<input type="number" id="t_down">
+Advance Given to Driver by Party<input type="number" id="t_adv">
+Diesel<input type="number" id="t_diesel">
+Driver Cost<input type="number" id="t_dcost">
+Toll<input type="number" id="t_toll">
+Other Cost<input type="number" id="t_other">
+<button onclick="saveTrip()">Save Trip</button><div id="tripList"></div></div>
+<div id="collection" class="page card" style="display:none"><h3>Party Collection</h3>
+Date<input type="date" id="c_date">
+Party<select id="c_party"><option>Jakir-Kalam</option><option>Rubel-Rony</option></select>
+Collection Amount<input type="number" id="c_amt">
+Method<select id="c_method" class="method"></select>
+<button onclick="saveSimple('collection')">Save</button><div id="collectionList"></div></div>
+<div id="commission" class="page card" style="display:none"><h3>Factory Commission</h3>
+Date<input type="date" id="f_date">
+Factory<select id="f_name">
+<option>Sayham Spinning</option><option>Tara Spinning</option><option>Khadija Spinning</option>
+<option>Dabir Uddin Tamizuddin</option><option>Rubel-Rony</option></select>
+Vehicle Number<input id="f_car">
+Total Fare<input type="number" id="f_total">
+My Commission<input type="number" id="f_comm">
+Received Amount<input type="number" id="f_received">
+Method<select id="f_method" class="method"></select>
+<button onclick="saveSimple('commission')">Save</button><div id="commissionList"></div></div>
+<div id="chalan" class="page card" style="display:none"><h3>Other Vehicle Chalan Payment</h3>
+Date<input type="date" id="h_date">
+Other Vehicle Number<input id="h_car">
+Chalan Amount<input type="number" id="h_total">
+Collection Amount<input type="number" id="h_collection">
+Collection Method<select id="h_method" class="method"></select>
+Payment to Vehicle Owner<input type="number" id="h_payment">
+Payment Method<select id="h_pay_method" class="method"></select>
+<button onclick="saveSimple('chalan')">Save</button><div id="chalanList"></div></div>
+<div id="dhaka" class="page card" style="display:none"><h3>Dhaka Office Due Payment</h3>
+Date<input type="date" id="d_date">
+Paid By<input id="d_by">
+Payment Amount<input type="number" id="d_amt">
+Method<select id="d_method" class="method"></select>
+<button onclick="saveSimple('dhaka')">Save</button><div id="dhakaList"></div></div>
+<div id="other" class="page card" style="display:none"><h3>Income and Expense</h3>
+Date<input type="date" id="o_date">
+Type<select id="o_type">
+<option value="income">Other Income</option><option value="expense">Office Expense</option>
+<option value="expense">Salary</option><option value="expense">Vehicle Repair</option>
+<option value="expense">Other Expense</option></select>
+Description<input id="o_note">
+Amount<input type="number" id="o_amt">
+Method<select id="o_method" class="method"></select>
+<button onclick="saveSimple('other')">Save</button><div id="otherList"></div></div>
+<div id="opening" class="page card" style="display:none"><h3>Opening Posting</h3>
+Cash<input type="number" id="op_cash">
+City Bank<input type="number" id="op_city">
+Dutch Bangla Bank<input type="number" id="op_dutch">
+bKash<input type="number" id="op_bkash">
+Total Due to Dhaka Office<input type="number" id="op_dhaka">
+<button onclick="saveOpening()">Save Opening Posting</button></div>
+<div id="report" class="page card" style="display:none"><h3>Report</h3>
+Select Month<input type="month" id="r_month" onchange="render()">
+<div id="reportBox"></div></div>
+</div>
+<script>
+const firebaseConfig={
+ apiKey:"AIzaSyDlywNoWYm_jF6AJJx9mpeP9f-0F_m8Cf8",
+ authDomain:"hanif-logistic-daily-accounts.firebaseapp.com",
+ projectId:"hanif-logistic-daily-accounts",
+ storageBucket:"hanif-logistic-daily-accounts.firebasestorage.app",
+ messagingSenderId:"631375246822",
+ appId:"1:631375246822:web:7f4405023d27b361ae9227"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),fdb=firebase.firestore();
+const oldCol=fdb.collection("hanif_logistic_daily_accounts");
+const docRef=fdb.collection("hanif_transport_accounts").doc("main");
+const drivers={"14-5491":"Md. Jahir","13-3328":"Md. Hossain-1","11-8500":"Md. Nasir","11-9168":"Md. Hossain-2"};
+const methods=["Cash","City Bank","Dutch Bangla","bKash"];
+document.querySelectorAll(".method").forEach(s=>s.innerHTML=methods.map(m=>`<option>${m}</option>`).join(""));
+let db={opening:{},records:[]};
+const $=id=>document.getElementById(id),num=id=>Number($(id).value||0);
+const money=n=>"Tk "+Number(n||0).toLocaleString("en-IN");
+const today=new Date().toISOString().slice(0,10);
+document.querySelectorAll('input[type=date]').forEach(i=>i.value=today);
+$("r_month").value=today.slice(0,7);
+function login(){auth.signInWithEmailAndPassword($("email").value,$("password").value).catch(e=>alert(e.message))}
+function logout(){auth.signOut()}
+auth.onAuthStateChanged(user=>{
+ if(user){
+  $("loginBox").style.display="none";$("appBox").style.display="block";$("sync").innerText="Sync OK";
+  docRef.onSnapshot(snap=>{
+   if(snap.exists)db=snap.data();
+   if(!db.opening)db.opening={};if(!db.records)db.records=[];render();
+  },e=>alert(e.message));
+  oldCol.orderBy("date","desc").onSnapshot(snap=>{
+   let html="";
+   snap.forEach(doc=>{const d=doc.data();
+    html+=`<div class="item"><b>${d.type}</b> - ${d.name}<br>Amount: ${money(d.amount)} | ${d.note||""}</div>`;});
+   $("old_list").innerHTML=html||"No old records found";
+  },e=>{$("old_list").innerHTML=e.message});
+ }else{
+  $("loginBox").style.display="block";$("appBox").style.display="none";$("sync").innerText="Please Login";
+ }
+});
+function saveOld(){
+ const data={type:$("old_type").value,name:$("old_name").value,
+ amount:Number($("old_amount").value||0),note:$("old_note").value,
+ date:new Date().toISOString()};
+ if(!data.name||!data.amount){alert("Enter name and amount");return}
+ oldCol.add(data).then(()=>{
+  $("old_msg").innerText="Saved";
+  $("old_name").value="";$("old_amount").value="";$("old_note").value="";
+ }).catch(e=>alert(e.message));
+}
+function persist(){
+ $("sync").innerText="Saving...";
+ docRef.set(db).then(()=>$("sync").innerText="Sync OK").catch(e=>alert(e.message));
+ render();
+}
+function show(id){document.querySelectorAll(".page").forEach(p=>p.style.display="none");$(id).style.display="block";render()}
+function driverName(){$("t_driver").value=drivers[$("t_car").value]}driverName();
+function saveTrip(){
+ const total=num("t_up")+num("t_down");
+ const cost=num("t_diesel")+num("t_dcost")+num("t_toll")+num("t_other");
+ db.records.push({id:Date.now(),type:"trip",date:$("t_date").value,car:$("t_car").value,
+ driver:$("t_driver").value,party:$("t_party").value,upLoc:$("t_up_loc").value,
+ downLoc:$("t_down_loc").value,total,advance:num("t_adv"),cost,
+ profit:total-cost,receivable:total-num("t_adv"),cashReturn:num("t_adv")-cost});
+ persist();alert("Trip Saved");}
+function saveSimple(type){let r={id:Date.now(),type};
+ if(type=="collection")Object.assign(r,{date:$("c_date").value,name:$("c_party").value,amount:num("c_amt"),method:$("c_method").value});
+ if(type=="commission")Object.assign(r,{date:$("f_date").value,name:$("f_name").value,car:$("f_car").value,total:num("f_total"),commission:num("f_comm"),received:num("f_received"),method:$("f_method").value});
+ if(type=="chalan")Object.assign(r,{date:$("h_date").value,car:$("h_car").value,total:num("h_total"),collection:num("h_collection"),method:$("h_method").value,payment:num("h_payment"),payMethod:$("h_pay_method").value,profit:num("h_total")-num("h_payment")});
+ if(type=="dhaka")Object.assign(r,{date:$("d_date").value,by:$("d_by").value,amount:num("d_amt"),method:$("d_method").value});
+ if(type=="other")Object.assign(r,{date:$("o_date").value,kind:$("o_type").value,note:$("o_note").value,amount:num("o_amt"),method:$("o_method").value});
+ db.records.push(r);persist();alert("Saved");}
+function saveOpening(){db.opening={cash:num("op_cash"),city:num("op_city"),dutch:num("op_dutch"),bkash:num("op_bkash"),dhaka:num("op_dhaka")};persist();alert("Opening Posting Saved")}
+function del(id){if(confirm("Delete this record?")){db.records=db.records.filter(r=>r.id!=id);persist()}}
+function calc(month){
+ let bal={"Cash":db.opening.cash||0,"City Bank":db.opening.city||0,"Dutch Bangla":db.opening.dutch||0,"bKash":db.opening.bkash||0};
+ let profit=0,receivable=0,dhakaDue=db.opening.dhaka||0,income=0,expense=0;
+ db.records.forEach(r=>{const m=!month||(r.date||"").startsWith(month);
+  if(r.type=="trip"){bal["Cash"]+=r.cashReturn;receivable+=r.receivable;if(m){profit+=r.profit;income+=r.total;expense+=r.cost}}
+  if(r.type=="collection"){bal[r.method]+=r.amount;receivable-=r.amount}
+  if(r.type=="commission"){bal[r.method]+=r.received;receivable+=r.commission-r.received;if(m){profit+=r.commission;income+=r.commission}}
+  if(r.type=="chalan"){bal[r.method]+=r.collection;bal[r.payMethod]-=r.payment;receivable+=r.total-r.collection;if(m){profit+=r.profit;income+=r.total;expense+=r.payment}}
+  if(r.type=="dhaka"){bal[r.method]-=r.amount;dhakaDue-=r.amount}
+  if(r.type=="other"){if(r.kind=="income"){bal[r.method]+=r.amount;if(m){profit+=r.amount;income+=r.amount}}
+   else{bal[r.method]-=r.amount;if(m){profit-=r.amount;expense+=r.amount}}}});
+ return{bal,profit,receivable,dhakaDue,income,expense,totalBal:Object.values(bal).reduce((a,b)=>a+b,0)}}
+function carSummary(){return Object.keys(drivers).map(car=>{
+ const trips=db.records.filter(r=>r.type=="trip"&&r.car==car);
+ const mt=trips.filter(r=>(r.date||"").startsWith(today.slice(0,7)));
+ const sum=(a,k)=>a.reduce((x,r)=>x+(r[k]||0),0);
+ return `<div class="card"><b>${car}</b> : ${drivers[car]}<br>Trips This Month: ${mt.length} | Income: ${money(sum(mt,"total"))} | Cost: ${money(sum(mt,"cost"))} | Profit: ${money(sum(mt,"profit"))}<br>Lifetime Profit: <b>${money(sum(trips,"profit"))}</b></div>`}).join("")}
+function list(type,fn){const rows=db.records.filter(r=>r.type==type).slice().reverse()
+ .map(r=>`<tr><td>${r.date||""}</td><td>${fn(r)}</td><td><button class="del" onclick="del(${r.id})">Delete</button></td></tr>`).join("");
+ return `<table>${rows||"<tr><td>No records found</td></tr>"}</table>`}
+function render(){
+ const all=calc(),mon=calc(today.slice(0,7));
+ const tp=db.records.filter(r=>r.date==today).reduce((s,r)=>s+
+  (r.type=="trip"||r.type=="chalan"?r.profit||0:r.type=="commission"?r.commission:
+  r.type=="other"?(r.kind=="income"?r.amount:-r.amount):0),0);
+ $("dash").innerHTML=`<div class="grid">
+ <div class="card">Today Profit<div class="big">${money(tp)}</div></div>
+ <div class="card">This Month Profit<div class="big">${money(mon.profit)}</div></div>
+ <div class="card">Total Receivable<div class="big">${money(all.receivable)}</div></div>
+ <div class="card">Due to Dhaka Office<div class="big">${money(all.dhakaDue)}</div></div>
+ <div class="card">Cash<div class="big">${money(all.bal["Cash"])}</div></div>
+ <div class="card">City Bank<div class="big">${money(all.bal["City Bank"])}</div></div>
+ <div class="card">Dutch Bangla<div class="big">${money(all.bal["Dutch Bangla"])}</div></div>
+ <div class="card">bKash<div class="big">${money(all.bal["bKash"])}</div></div></div>
+ <div class="card">Total Balance<div class="big">${money(all.totalBal)}</div></div>
+ <h3>Vehicles and Drivers</h3>${carSummary()}`;
+ $("tripList").innerHTML=list("trip",r=>`${r.car} ${r.driver}<br>${r.upLoc} / ${r.downLoc}<br>Fare ${money(r.total)} Cost ${money(r.cost)} <b>Profit ${money(r.profit)}</b><br>Receivable from Party ${money(r.receivable)}`);
+ $("collectionList").innerHTML=list("collection",r=>`${r.name} : ${money(r.amount)} (${r.method})`);
+ $("commissionList").innerHTML=list("commission",r=>`${r.name} ${r.car}<br>Commission ${money(r.commission)} Received ${money(r.received)} Due ${money(r.commission-r.received)}`);
+ $("chalanList").innerHTML=list("chalan",r=>`${r.car}<br>Chalan ${money(r.total)} Collection ${money(r.collection)} Payment ${money(r.payment)} <b>Profit ${money(r.profit)}</b> Due ${money(r.total-r.collection)}`);
+ $("dhakaList").innerHTML=list("dhaka",r=>`${r.by} : ${money(r.amount)} (${r.method})`);
+ $("otherList").innerHTML=list("other",r=>`${r.note} : ${money(r.amount)} (${r.method})`);
+ const m=calc($("r_month").value);
+ $("reportBox").innerHTML=`<p>Total Income: <b>${money(m.income)}</b></p><p>Total Expense: <b>${money(m.expense)}</b></p>
+ <p>Total Profit: <b>${money(m.profit)}</b></p><p>Total Receivable: <b>${money(m.receivable)}</b></p>
+ <p>Total Due: <b>${money(m.dhakaDue)}</b></p><p>Cash Balance: <b>${money(m.bal["Cash"])}</b></p>`}
+</script></body></html>
