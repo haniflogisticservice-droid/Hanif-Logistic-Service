@@ -1,70 +1,113 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hanif Logistic Service</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123b32">
+<meta name="description" content="Hanif Logistic Daily Accounts - আয় ব্যয়ের হিসাব">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Hanif Logistic – আয়-ব্যয়</title>
 <style>
-body{font-family:sans-serif;background:#f2f2f2;padding:15px}
-.box{background:white;padding:15px;border-radius:10px;max-width:400px;margin:auto}
-h2{text-align:center;color:green;margin-bottom:5px}
-h3{text-align:center;margin-top:5px}
-input,select,button{width:100%;padding:10px;margin:6px 0;box-sizing:border-box}
-button{background:green;color:white;border:none;border-radius:5px}
-li{display:flex;justify-content:space-between;align-items:center;background:#eee;padding:8px;margin:5px 0;border-radius:5px}
-small{color:#555}
+:root{--green:#123b32;--green2:#1d6652;--bg:#f3f6f4;--card:#fff;--ink:#17231f;--muted:#65736d;--line:#e1e9e4;--red:#b83232}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:linear-gradient(135deg,var(--green),var(--green2));color:white;padding:22px 16px 26px}
+.wrap{max-width:980px;margin:auto;padding:0 14px}
+h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#d7e8e1;font-size:13px}
+main{padding:16px 0 40px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:-2px}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 3px 12px #183b2c0a}
+.stat small{color:var(--muted);display:block;font-size:12px}.stat strong{display:block;font-size:19px;margin-top:6px;overflow-wrap:anywhere}
+.income{color:#16804e}.expense{color:var(--red)}.balance{color:var(--green)}
+.panel{margin-top:14px}.panel h2{font-size:17px;margin:0 0 12px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}
+label{font-size:12px;color:var(--muted)}input,select,textarea{font:inherit;font-size:15px;padding:11px;border:1px solid #cfdad3;border-radius:9px;background:white;color:var(--ink);min-width:0}
+textarea{min-height:66px;resize:vertical}
+button{border:0;border-radius:9px;padding:11px 14px;font:inherit;font-weight:650;cursor:pointer}
+.primary{background:var(--green);color:white}.secondary{background:#e8f0ec;color:var(--green)}.danger{background:#fff0f0;color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.toolbar input,.toolbar select{flex:1;min-width:130px}
+.entry{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.entry:last-child{border-bottom:0}.dot{width:10px;height:10px;border-radius:50%;flex:none}.entrymain{min-width:0;flex:1}.entrymain b{display:block;font-size:14px;overflow-wrap:anywhere}.entrymain small{color:var(--muted);font-size:12px}
+.amount{font-weight:750;white-space:nowrap}.empty{text-align:center;color:var(--muted);padding:22px 5px;font-size:14px}
+.note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:10px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+@media(max-width:520px){.stats{gap:7px}.stat{padding:11px 9px}.stat strong{font-size:15px}.stat small{font-size:11px}form{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:12px}}
 </style>
 </head>
 <body>
-<div class="box">
-<h2>Hanif Logistic Service</h2>
-<h3>আয় ব্যয় হিসাব</h3>
-<h3>ব্যালেন্স: <span id="balance">0</span> টাকা</h3>
-<p style="text-align:center">মোট আয়: <span id="income">0</span> | মোট ব্যয়: <span id="expense">0</span></p>
-
-<input id="date" type="date">
-<input id="title" placeholder="কিসের হিসাব? যেমন: ভাড়া / তেল খরচ">
-<input id="amount" type="number" placeholder="টাকার পরিমাণ">
-<select id="type">
-  <option value="income">আয়</option>
-  <option value="expense">ব্যয়</option>
-</select>
-<button onclick="add()">যোগ করো</button>
-
-<ul id="list" style="padding:0"></ul>
-</div>
-
+<header><div class="wrap"><h1>Hanif Logistic</h1><p>দৈনিক আয়-ব্যয়ের হিসাব</p></div></header>
+<main class="wrap">
+<section class="stats">
+ <div class="stat"><small>মোট আয়</small><strong class="income" id="totalIncome">৳০</strong></div>
+ <div class="stat"><small>মোট ব্যয়</small><strong class="expense" id="totalExpense">৳০</strong></div>
+ <div class="stat"><small>বর্তমান баланс</small><strong class="balance" id="balance">৳০</strong></div>
+</section>
+<section class="panel">
+<h2 id="formTitle">নতুন হিসাব যোগ করুন</h2>
+<form id="entryForm">
+ <div class="field"><label for="type">হিসাবের ধরন</label><select id="type"><option value="income">আয়</option><option value="expense">ব্যয়</option></select></div>
+ <div class="field"><label for="date">তারিখ</label><input id="date" type="date" required></div>
+ <div class="field"><label for="category">খাত</label><input id="category" list="categories" placeholder="যেমন: ভাড়া / তেল" required><datalist id="categories"><option>পণ্য পরিবহন আয়</option><option>অন্যান্য আয়</option><option>জ্বালানি</option><option>গাড়ি মেরামত</option><option>ড্রাইভার খরচ</option><option>টোল/পার্কিং</option><option>অফিস খরচ</option><option>অন্যান্য ব্যয়</option></datalist></div>
+ <div class="field"><label for="amount">টাকার পরিমাণ (৳)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></div>
+ <div class="field full"><label for="note">বিবরণ (ঐচ্ছিক)</label><textarea id="note" placeholder="কোন কাজের জন্য আয় বা ব্যয়"></textarea></div>
+ <div class="field full actions"><button class="primary" id="saveBtn" type="submit">হিসাব সংরক্ষণ</button><button class="secondary" type="button" id="cancelEdit" hidden>এডিট বাতিল</button></div>
+</form>
+<p class="note">আপনার হিসাব এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে। নিয়মিত ব্যাকআপ ডাউনলোড করে রাখুন।</p>
+</section>
+<section class="panel">
+<h2>হিসাবের তালিকা</h2>
+<div class="toolbar"><input id="search" placeholder="খাত বা বিবরণ খুঁজুন"><input id="from" type="date" aria-label="শুরুর তারিখ"><input id="to" type="date" aria-label="শেষ তারিখ"><select id="filter"><option value="all">সব হিসাব</option><option value="income">শুধু আয়</option><option value="expense">শুধু ব্যয়</option></select></div>
+<div class="actions" style="margin-bottom:8px"><button class="secondary" id="clearFilters">ফিল্টার মুছুন</button><button class="secondary" id="exportCsv">CSV রিপোর্ট</button></div>
+<div id="entries"></div>
+</section>
+<section class="panel">
+<h2>ডেটা ব্যাকআপ</h2>
+<div class="actions"><button class="secondary" id="backup">ব্যাকআপ ডাউনলোড</button><button class="secondary" id="restoreBtn">ব্যাকআপ ফিরিয়ে আনুন</button><input id="restoreFile" type="file" accept="application/json,.json" hidden></div>
+<p class="note">ফোন বা ব্রাউজারের ডেটা মুছে গেলে হিসাব হারাতে পারেন। ব্যাকআপ ফাইল নিরাপদ জায়গায় রাখুন। অন্য ডিভাইসে হিসাব নিতে ব্যাকআপ ফিরিয়ে আনুন।</p>
+</section>
+<footer>Hanif Logistic Daily Accounts · অফলাইন ব্যক্তিগত হিসাব</footer>
+</main>
 <script>
-let data = JSON.parse(localStorage.getItem("hanif_hisab") || "[]");
-document.getElementById("date").value = new Date().toISOString().slice(0,10);
-
-function show(){
-  let inc=0, exp=0;
-  document.getElementById("list").innerHTML="";
-  data.forEach((item,i)=>{
-    if(item.type=="income") inc+=item.amount; else exp+=item.amount;
-    document.getElementById("list").innerHTML +=
-    `<li><span>${item.title} - ${item.amount}৳ (${item.type=="income"?"আয়":"ব্যয়"})<br><small>${item.date || ""}</small></span>
-     <button style="width:auto;background:red" onclick="del(${i})">X</button></li>`;
-  });
-  document.getElementById("income").innerText=inc;
-  document.getElementById("expense").innerText=exp;
-  document.getElementById("balance").innerText=inc-exp;
-  localStorage.setItem("hanif_hisab", JSON.stringify(data));
+const KEY='hanif_logistic_accounts_v1';
+let records=[]; let editing=null;
+const $=id=>document.getElementById(id);
+const money=n=>'৳'+Number(n||0).toLocaleString('bn-BD',{maximumFractionDigits:2});
+const today=()=>new Date().toLocaleDateString('en-CA');
+$('date').value=today();
+try{records=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(records))records=[]}catch(e){records=[]}
+function persist(){localStorage.setItem(KEY,JSON.stringify(records));render()}
+function totals(list){let inc=0,exp=0;list.forEach(r=>r.type==='income'?inc+=Number(r.amount):exp+=Number(r.amount));return {inc,exp,bal:inc-exp}}
+function render(){
+ const t=totals(records);$('totalIncome').textContent=money(t.inc);$('totalExpense').textContent=money(t.exp);$('balance').textContent=money(t.bal);
+ const q=$('search').value.trim().toLowerCase(),from=$('from').value,to=$('to').value,filter=$('filter').value;
+ const list=records.filter(r=>(filter==='all'||r.type===filter)&&(!from||r.date>=from)&&(!to||r.date<=to)&&(!q||(r.category+' '+(r.note||'')).toLowerCase().includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.created-a.created);
+ $('entries').innerHTML='';
+ if(!list.length){$('entries').innerHTML='<div class="empty">এখনো কোনো হিসাব নেই</div>';return}
+ list.forEach(r=>{
+  const el=document.createElement('div');el.className='entry';
+  const dot=document.createElement('span');dot.className='dot';dot.style.background=r.type==='income'?'#16804e':'#b83232';
+  const main=document.createElement('div');main.className='entrymain';
+  const b=document.createElement('b');b.textContent=r.category;
+  const sm=document.createElement('small');sm.textContent=(r.date||'')+(r.note?' · '+r.note:'');
+  main.append(b,sm);
+  const amt=document.createElement('span');amt.className='amount '+(r.type==='income'?'income':'expense');amt.textContent=(r.type==='income'?'+':'−')+money(r.amount);
+  const edit=document.createElement('button');edit.className='secondary';edit.textContent='এডিট';edit.onclick=()=>startEdit(r.id);
+  const del=document.createElement('button');del.className='danger';del.textContent='মুছুন';del.onclick=()=>{if(confirm('এই হিসাবটি মুছে ফেলবেন?')){records=records.filter(x=>x.id!==r.id);persist()}};
+  el.append(dot,main,amt,edit,del);$('entries').append(el);
+ });
 }
-function add(){
-  let date=document.getElementById("date").value;
-  let title=document.getElementById("title").value;
-  let amount=Number(document.getElementById("amount").value);
-  let type=document.getElementById("type").value;
-  if(!date || !title || !amount) return alert("সব ঘর পূরণ করো");
-  data.push({date,title,amount,type});
-  document.getElementById("title").value="";
-  document.getElementById("amount").value="";
-  show();
-}
-function del(i){ data.splice(i,1); show(); }
-show();
+function resetForm(){editing=null;$('entryForm').reset();$('date').value=today();$('formTitle').textContent='নতুন হিসাব যোগ করুন';$('saveBtn').textContent='হিসাব সংরক্ষণ';$('cancelEdit').hidden=true}
+function startEdit(id){const r=records.find(x=>x.id===id);if(!r)return;editing=id;$('type').value=r.type;$('date').value=r.date;$('category').value=r.category;$('amount').value=r.amount;$('note').value=r.note||'';$('formTitle').textContent='হিসাব সম্পাদনা';$('saveBtn').textContent='পরিবর্তন সংরক্ষণ';$('cancelEdit').hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
+$('entryForm').onsubmit=e=>{e.preventDefault();const amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<=0)return alert('সঠিক টাকার পরিমাণ লিখুন');const data={type:$('type').value,date:$('date').value,category:$('category').value.trim(),amount,note:$('note').value.trim()};if(editing){records=records.map(r=>r.id===editing?{...r,...data}:r)}else records.push({...data,id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),created:Date.now()});persist();resetForm()};
+$('cancelEdit').onclick=resetForm;
+['search','from','to','filter'].forEach(id=>$(id).addEventListener('input',render));
+$('clearFilters').onclick=()=>{$('search').value='';$('from').value='';$('to').value='';$('filter').value='all';render()};
+$('backup').onclick=()=>download('hanif-accounts-backup-'+today()+'.json',JSON.stringify({app:'Hanif Logistic Daily Accounts',version:1,records},null,2),'application/json');
+function download(name,data,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text()),arr=Array.isArray(d)?d:d.records;if(!Array.isArray(arr))throw Error();if(confirm('বর্তমান হিসাবের জায়গায় ব্যাকআপের হিসাব বসবে। চালিয়ে যাবেন?')){records=arr;persist();resetForm();alert('ব্যাকআপ ফিরিয়ে আনা হয়েছে')}}catch(err){alert('ব্যাকআপ ফাইলটি সঠিক নয়')}e.target.value=''};
+$('exportCsv').onclick=()=>{const rows=[['তারিখ','ধরন','খাত','টাকা','বিবরণ'],...records.map(r=>[r.date,r.type==='income'?'আয়':'ব্যয়',r.category,r.amount,r.note||''])];const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n');download('hanif-accounts-'+today()+'.csv',csv,'text/csv;charset=utf-8')};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
 </script>
-</body>
-</html>
+</body></html>
